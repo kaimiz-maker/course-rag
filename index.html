@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><title>Course RAG | Buoy Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#172e31;font:16px/1.5 "Segoe UI",Arial,sans-serif}main,header>div{max-width:1120px;margin:auto;padding:0 28px}
+header{background:#123437;color:white}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header>div{height:68px}header strong{letter-spacing:-.6px;font-size:21px}header span{color:#bcddd7;font-size:13px}
+h1{font-size:clamp(32px,4vw,47px);letter-spacing:-1.8px;margin:6px 0;line-height:1.15}h2{font-size:20px;letter-spacing:-.4px;margin:0 0 10px}p{margin:6px 0 16px;color:#4d6464}
+section,aside{background:white;border:1px solid #d7e2de;border-radius:15px;padding:24px;min-width:0}
+main{padding-top:34px;padding-bottom:34px}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin:24px 0 15px}
+small,.tag{font:600 12px/1.45 Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase;color:#087366}
+button,input,select{font:inherit;color:inherit;border:1px solid #c8d8d4;border-radius:8px;padding:10px;background:white;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:#148776;background:#edf9f4}
+button.primary{background:#087366;color:white;padding:10px 22px;font-weight:600}button.primary:hover{background:#105950}
+input[type=range]{accent-color:#087366;width:100%;padding:0}footer{font-size:13px;color:#496261;margin-top:22px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}main,header>div{padding-left:14px;padding-right:14px}section,aside{padding:16px}header span{font-size:11px}header strong{font-size:17px}}
+form{display:flex;gap:8px;margin:20px 0 12px}input{flex:1;min-width:0}.chips button{padding:5px 10px;font-size:13px;margin:2px}
+article{margin-top:25px;background:#edf7f3;border-radius:10px;padding:20px;border-left:4px solid #168370}
+article p{color:#112f31;font-size:20px;line-height:1.55;margin:9px 0 12px}
+details{border-top:1px solid #d7e2de;margin:14px 0 0;padding:12px 0 0}summary{font-weight:600}
+meter{width:100%;display:block;height:12px;accent-color:#087366;margin-top:5px}details p{font-size:14px;margin:8px 0}select{font-size:14px}
+</style><header><div><strong>≈ &nbsp; Course RAG</strong><span>KAIMING ZHANG &nbsp; / &nbsp; AI SYSTEMS</span></div></header>
+<main><small>Buoy Lab &nbsp; / &nbsp; 12 fictional passages</small><h1>Ask the field guide</h1>
+<p>Explore a fictional wave forecasting lab. Compare search methods and inspect the evidence for each answer.</p>
+<div class="grid"><section><div class="row"><b>Your question</b><select id="mode" aria-label="Search method"><option value="hybrid">Hybrid search</option><option value="bm25">BM25 only</option></select></div>
+<form><input aria-label="Question" maxlength="300" id="query" value="Why is there a gap before validation?"><button class="primary">Ask</button></form>
+<div class="chips"><button>What triggers alarms?</button><button>Sensor calibration</button><button>Who won the race?</button></div>
+<article aria-live="polite"><small id="label"></small><p id="answer"></p><b id="cite"></b></article>
+</section><aside><div class="row"><h2>Evidence</h2><small id="count"></small></div><div id="hits"></div></aside></div>
+<footer>Offline demo · Answers quote fictional passages verbatim. Ranking scores are relative to the current query and do not measure confidence.</footer></main>
+<script src="engine.js"></script><script>
+const $=id=>document.getElementById(id);
+function show(){
+ const {answer,hits}=search($('query').value,$('mode').value);
+ $('label').textContent=answer?'Extractive answer':'No supported answer';
+ $('answer').textContent=answer?.text||'The guide does not provide enough evidence. Try a question about the buoy or its forecasting model.';
+ $('cite').textContent=answer?'['+answer.id+']  '+answer.title:'';
+ $('count').textContent=hits.length+' matches';
+ $('hits').replaceChildren();
+ for(const hit of hits){
+   const item=document.createElement('details');
+   item.open=hit===answer;
+   const title=document.createElement('summary');
+   title.textContent=hit.id+'  ·  '+hit.title;
+   const bar=document.createElement('meter');bar.value=hit.score/hits[0].score;bar.setAttribute('aria-label','Relative rank score');
+   const body=document.createElement('p');body.textContent=hit.text;
+   const score=document.createElement('small');score.textContent='BM25 '+hit.raw.toFixed(2)+($('mode').value==='hybrid'?'   /   Cosine '+hit.cosine.toFixed(2):'');
+   item.append(title,bar,body,score);$('hits').append(item);
+ }
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();show()};
+$('mode').onchange=show;
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('query').value=b.textContent;show()});show();
+</script></html>
