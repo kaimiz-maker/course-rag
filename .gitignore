@@ -1,0 +1,11 @@
+# Only reviewed demo files belong here.
+*
+!.gitignore
+!README.md
+!index.html
+!engine.js
+!generate.js
+!test.js
+!assets/
+!assets/preview.png
+!assets/walkthrough.gif
